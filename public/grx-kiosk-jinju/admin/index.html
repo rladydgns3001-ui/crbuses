@@ -1130,6 +1130,7 @@ async function gSubmit(){
       const r = await gatePost({action:"admin_login", pw:pw});
       if(r && r.ok && r.token){
         adminToken = r.token;
+        salesToken = r.salesToken || "";     // 대표 비번이면 서버가 매출 권한도 같이 내려줌
         $("#salesBtn").classList.toggle("hidden", r.salesButton !== true);
         if(r.branchName){ branchName = r.branchName; applyBranch(); }
         openAdmin();
@@ -1664,7 +1665,7 @@ function sumAmount(list){ return list.reduce((t,s)=>t+(Number(s.amount)||0),0); 
 async function openSales(){
   if(!salesToken){ openGate("sales"); return; }
   await fetchSales();                       // 토큰 만료 여부도 여기서 확인
-  if(!salesToken){ toast("매출 비밀번호를 다시 입력하세요"); openGate("sales"); return; }
+  if(!salesToken){ toast("시간이 지나 잠겼습니다. 다시 로그인하세요"); closeAdmin(); return; }
   showSales();
 }
 function showSales(){
